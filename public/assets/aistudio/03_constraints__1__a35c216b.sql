@@ -1,0 +1,37 @@
+USE campus_placement_db;
+
+ALTER TABLE students ADD CONSTRAINT fk_students_user_id FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE;
+ALTER TABLE students ADD CONSTRAINT fk_students_department_id FOREIGN KEY (department_id) REFERENCES departments(department_id) ON DELETE RESTRICT;
+ALTER TABLE academic_records ADD CONSTRAINT fk_academic_records_student_id FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE;
+ALTER TABLE companies ADD CONSTRAINT fk_companies_user_id FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE;
+ALTER TABLE companies ADD CONSTRAINT fk_companies_approved_by FOREIGN KEY (approved_by) REFERENCES users(user_id) ON DELETE SET NULL;
+ALTER TABLE job_postings ADD CONSTRAINT fk_job_postings_company_id FOREIGN KEY (company_id) REFERENCES companies(company_id) ON DELETE RESTRICT;
+ALTER TABLE eligibility_criteria ADD CONSTRAINT fk_eligibility_criteria_job_id FOREIGN KEY (job_id) REFERENCES job_postings(job_id) ON DELETE CASCADE;
+ALTER TABLE job_eligible_departments ADD CONSTRAINT fk_job_eligible_departments_job_id FOREIGN KEY (job_id) REFERENCES job_postings(job_id) ON DELETE CASCADE;
+ALTER TABLE job_eligible_departments ADD CONSTRAINT fk_job_eligible_departments_department_id FOREIGN KEY (department_id) REFERENCES departments(department_id) ON DELETE RESTRICT;
+ALTER TABLE student_skills ADD CONSTRAINT fk_student_skills_student_id FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE;
+ALTER TABLE student_skills ADD CONSTRAINT fk_student_skills_skill_id FOREIGN KEY (skill_id) REFERENCES skills(skill_id) ON DELETE RESTRICT;
+ALTER TABLE job_required_skills ADD CONSTRAINT fk_job_required_skills_job_id FOREIGN KEY (job_id) REFERENCES job_postings(job_id) ON DELETE CASCADE;
+ALTER TABLE job_required_skills ADD CONSTRAINT fk_job_required_skills_skill_id FOREIGN KEY (skill_id) REFERENCES skills(skill_id) ON DELETE RESTRICT;
+ALTER TABLE applications ADD CONSTRAINT fk_applications_student_id FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE RESTRICT;
+ALTER TABLE applications ADD CONSTRAINT fk_applications_job_id FOREIGN KEY (job_id) REFERENCES job_postings(job_id) ON DELETE RESTRICT;
+ALTER TABLE application_status_history ADD CONSTRAINT fk_application_status_history_application_id FOREIGN KEY (application_id) REFERENCES applications(application_id) ON DELETE CASCADE;
+ALTER TABLE application_status_history ADD CONSTRAINT fk_application_status_history_changed_by FOREIGN KEY (changed_by) REFERENCES users(user_id) ON DELETE SET NULL;
+ALTER TABLE interview_schedules ADD CONSTRAINT fk_interview_schedules_application_id FOREIGN KEY (application_id) REFERENCES applications(application_id) ON DELETE CASCADE;
+ALTER TABLE interview_schedules ADD CONSTRAINT fk_interview_schedules_round_id FOREIGN KEY (round_id) REFERENCES interview_rounds(round_id) ON DELETE RESTRICT;
+ALTER TABLE interview_results ADD CONSTRAINT fk_interview_results_schedule_id FOREIGN KEY (schedule_id) REFERENCES interview_schedules(schedule_id) ON DELETE CASCADE;
+ALTER TABLE placement_offers ADD CONSTRAINT fk_placement_offers_application_id FOREIGN KEY (application_id) REFERENCES applications(application_id) ON DELETE RESTRICT;
+ALTER TABLE notifications ADD CONSTRAINT fk_notifications_user_id FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE;
+ALTER TABLE admin_activity_logs ADD CONSTRAINT fk_admin_activity_logs_admin_user_id FOREIGN KEY (admin_user_id) REFERENCES users(user_id) ON DELETE RESTRICT;
+
+ALTER TABLE students ADD CONSTRAINT chk_students_grad CHECK (graduation_year BETWEEN 2000 AND 2100);
+ALTER TABLE academic_records ADD CONSTRAINT chk_academic_records_pct CHECK (percentage BETWEEN 0 AND 100);
+ALTER TABLE academic_records ADD CONSTRAINT chk_academic_records_cgpa CHECK (cgpa BETWEEN 0 AND 10);
+ALTER TABLE academic_records ADD CONSTRAINT chk_academic_records_backlogs CHECK (active_backlogs >= 0 AND historical_backlogs >= active_backlogs);
+ALTER TABLE academic_records ADD CONSTRAINT chk_academic_records_degree CHECK ((level='DEGREE' AND cgpa IS NOT NULL) OR (level<>'DEGREE' AND percentage IS NOT NULL AND cgpa IS NULL AND historical_backlogs=0));
+ALTER TABLE job_postings ADD CONSTRAINT chk_job_postings_pay CHECK (compensation >= 0);
+ALTER TABLE eligibility_criteria ADD CONSTRAINT chk_eligibility_criteria_values CHECK (min_cgpa BETWEEN 0 AND 10 AND max_active_backlogs >= 0);
+ALTER TABLE applications ADD CONSTRAINT chk_applications_reason CHECK ((status='Rejected') = (rejection_reason IS NOT NULL));
+ALTER TABLE interview_schedules ADD CONSTRAINT chk_interview_schedules_mode CHECK ((mode='Online' AND meeting_link IS NOT NULL) OR (mode='Offline' AND venue IS NOT NULL));
+ALTER TABLE placement_offers ADD CONSTRAINT chk_placement_offers_amount CHECK (amount > 0);
+ALTER TABLE placement_offers ADD CONSTRAINT chk_placement_offers_dates CHECK (response_deadline >= offer_date AND (joining_date IS NULL OR joining_date >= offer_date));

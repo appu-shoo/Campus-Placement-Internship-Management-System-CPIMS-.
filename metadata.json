@@ -1,0 +1,6 @@
+{
+  "name": "CPIMS — Campus Placement & Internship Management System",
+  "description": "Full-stack campus placement and internship recruitment management platform with automated eligibility verification, role-based dashboards, analytics, report exports, and an interactive MySQL 8.0 DBMS lab.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
